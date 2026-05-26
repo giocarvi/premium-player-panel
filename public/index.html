@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PREMIUM Player - Panel</title>
+<style>
+  :root{
+    --bg:#0B0B18; --panel:#13111F; --surface:#1A1730; --surface-hi:#241F40;
+    --border:#2A2547; --accent:#8B5CF6; --accent2:#3B82F6; --bright:#A78BFA;
+    --text:#F4F4FF; --dim:#9A9CC4; --green:#34D399; --amber:#FBBF24; --red:#FB7185;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,sans-serif; color:var(--text);
+    background:var(--bg);
+    background-image:
+      radial-gradient(1100px 600px at 90% -10%, rgba(139,92,246,.18), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(59,130,246,.15), transparent 55%);
+    min-height:100vh;
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:28px 20px 60px}
+  .brand{display:flex; align-items:center; gap:14px; margin-bottom:24px}
+  .brand .logo{
+    width:48px;height:48px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;
+    box-shadow:0 8px 20px rgba(139,92,246,.45)
+  }
+  .brand h1{font-size:1.3rem;margin:0}
+  .brand small{color:var(--dim)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:22px}
+  h2{font-size:1.05rem;margin:0 0 16px}
+  label{display:block;font-size:.82rem;color:var(--dim);margin:0 0 6px}
+  input{
+    width:100%;background:#0F0D1C;border:1px solid var(--border);border-radius:10px;
+    color:var(--text);padding:11px 13px;font-size:.95rem;outline:none
+  }
+  input:focus{border-color:var(--bright);box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .btn{
+    border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:.92rem;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    box-shadow:0 8px 18px rgba(139,92,246,.35)
+  }
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text);box-shadow:none}
+  .btn.sm{padding:7px 12px;font-size:.82rem;border-radius:8px}
+  .btn.danger{background:transparent;border:1px solid var(--red);color:var(--red);box-shadow:none}
+  .btn.warn{background:transparent;border:1px solid var(--amber);color:var(--amber);box-shadow:none}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  table{width:100%;border-collapse:collapse;margin-top:6px}
+  th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);font-size:.9rem}
+  th{color:var(--dim);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.5px}
+  .code{font-family:monospace;font-size:1.05rem;font-weight:700;color:var(--bright);letter-spacing:1px}
+  .badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700}
+  .b-activo{background:rgba(52,211,153,.15);color:var(--green)}
+  .b-vencido{background:rgba(251,191,36,.15);color:var(--amber)}
+  .b-suspendido{background:rgba(251,113,133,.15);color:var(--red)}
+  .muted{color:var(--dim)}
+  .center{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  .login{max-width:380px;width:100%}
+  .msg{margin-top:12px;font-size:.88rem;min-height:18px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .hide{display:none}
+  .tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .empty{padding:30px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="center">
+  <div class="card login">
+    <div class="brand"><div class="logo">&#9658;</div><div><h1>PREMIUM Player</h1><small>Panel de activacion</small></div></div>
+    <label>Clave de administrador</label>
+    <input id="pass" type="password" placeholder="Tu clave de admin" />
+    <div style="height:14px"></div>
+    <button class="btn" style="width:100%" onclick="login()">Entrar</button>
+    <div id="loginMsg" class="msg err"></div>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="panelView" class="wrap hide">
+  <div class="brand">
+    <div class="logo">&#9658;</div>
+    <div style="flex:1"><h1>PREMIUM Player</h1><small>Panel de activacion de dispositivos</small></div>
+    <button class="btn ghost sm" onclick="logout()">Salir</button>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Activar dispositivo</h2>
+    <div class="grid">
+      <div>
+        <label>Codigo de la TV</label>
+        <input id="f_code" placeholder="Ej: XJF7YZ" maxlength="12" style="text-transform:uppercase" />
+      </div>
+      <div>
+        <label>Nombre / nota del cliente</label>
+        <input id="f_client" placeholder="Ej: Casa de Juan" />
+      </div>
+      <div>
+        <label>Usuario del servicio</label>
+        <input id="f_user" placeholder="usuario Xtream" />
+      </div>
+      <div>
+        <label>Clave del servicio</label>
+        <input id="f_pass" placeholder="clave Xtream" />
+      </div>
+      <div>
+        <label>Vence el (opcional)</label>
+        <input id="f_exp" type="date" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="saveDevice()">Guardar y activar</button>
+      <button class="btn ghost" onclick="resetForm()">Limpiar</button>
+      <span id="formMsg" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tools">
+      <h2 style="margin:0">Dispositivos</h2>
+      <button class="btn ghost sm" onclick="loadDevices()">Actualizar</button>
+    </div>
+    <div id="tableWrap"></div>
+  </div>
+</div>
+
+<script>
+  const API = ''; // mismo origen
+  const headers = () => ({ 'Content-Type':'application/json', 'x-admin-password': sessionStorage.getItem('pp_pass') || '' });
+
+  async function login(){
+    const p = document.getElementById('pass').value;
+    const msg = document.getElementById('loginMsg');
+    msg.textContent = '';
+    try{
+      const r = await fetch(API + '/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password:p }) });
+      if(!r.ok) throw new Error('Clave incorrecta');
+      sessionStorage.setItem('pp_pass', p);
+      showPanel();
+    }catch(e){ msg.textContent = 'Clave incorrecta. Intenta de nuevo.'; }
+  }
+  function logout(){ sessionStorage.removeItem('pp_pass'); location.reload(); }
+
+  function showPanel(){
+    document.getElementById('loginView').classList.add('hide');
+    document.getElementById('panelView').classList.remove('hide');
+    loadDevices();
+  }
+
+  function resetForm(){
+    ['f_code','f_client','f_user','f_pass','f_exp'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('formTitle').textContent = 'Activar dispositivo';
+    document.getElementById('formMsg').textContent='';
+  }
+
+  async function saveDevice(){
+    const msg = document.getElementById('formMsg');
+    msg.className='msg'; msg.textContent='Guardando...';
+    const body = {
+      code: document.getElementById('f_code').value.trim().toUpperCase(),
+      client_name: document.getElementById('f_client').value.trim(),
+      username: document.getElementById('f_user').value.trim(),
+      password: document.getElementById('f_pass').value.trim(),
+      expires_at: document.getElementById('f_exp').value || null,
+      authorized: true
+    };
+    if(!body.code){ msg.className='msg err'; msg.textContent='Escribe el codigo de la TV.'; return; }
+    if(!body.username || !body.password){ msg.className='msg err'; msg.textContent='Falta usuario o clave del servicio.'; return; }
+    try{
+      const r = await fetch(API + '/api/admin/devices', { method:'POST', headers:headers(), body: JSON.stringify(body) });
+      if(!r.ok) throw new Error();
+      msg.className='msg ok'; msg.textContent='Guardado. La TV se activara al recargar la lista.';
+      resetForm();
+      loadDevices();
+    }catch(e){ msg.className='msg err'; msg.textContent='Error al guardar.'; }
+  }
+
+  function editDevice(d){
+    document.getElementById('f_code').value = d.code;
+    document.getElementById('f_client').value = d.client_name || '';
+    document.getElementById('f_user').value = d.username || '';
+    document.getElementById('f_pass').value = d.password || '';
+    document.getElementById('f_exp').value = d.expires_at || '';
+    document.getElementById('formTitle').textContent = 'Editar dispositivo ' + d.code;
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  async function setState(code, authorized){
+    await fetch(API + '/api/admin/devices/' + encodeURIComponent(code) + '/state', { method:'POST', headers:headers(), body: JSON.stringify({ authorized }) });
+    loadDevices();
+  }
+  async function delDevice(code){
+    if(!confirm('Eliminar el dispositivo ' + code + '? Esta accion no se puede deshacer.')) return;
+    await fetch(API + '/api/admin/devices/' + encodeURIComponent(code), { method:'DELETE', headers:headers() });
+    loadDevices();
+  }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+  async function loadDevices(){
+    const wrap = document.getElementById('tableWrap');
+    wrap.innerHTML = '<div class="empty">Cargando...</div>';
+    try{
+      const r = await fetch(API + '/api/admin/devices', { headers: headers() });
+      if(r.status===401){ logout(); return; }
+      const list = await r.json();
+      if(!list.length){ wrap.innerHTML = '<div class="empty">Aun no hay dispositivos. Cuando un cliente te de su codigo, agregalo arriba.</div>'; return; }
+      let h = '<table><thead><tr><th>Codigo</th><th>Cliente</th><th>Usuario</th><th>Estado</th><th>Vence</th><th>Acciones</th></tr></thead><tbody>';
+      for(const d of list){
+        const badge = '<span class="badge b-'+d.status+'">'+d.status.toUpperCase()+'</span>';
+        h += '<tr>'
+          + '<td><span class="code">'+esc(d.code)+'</span></td>'
+          + '<td>'+(esc(d.client_name)||'<span class="muted">-</span>')+'</td>'
+          + '<td class="muted">'+esc(d.username)+'</td>'
+          + '<td>'+badge+'</td>'
+          + '<td class="muted">'+(d.expires_at||'sin limite')+'</td>'
+          + '<td><div class="row">'
+          +   '<button class="btn sm ghost" onclick=\'editDevice('+JSON.stringify(d).replace(/'/g,"&#39;")+')\'>Editar</button>'
+          +   (d.authorized
+                ? '<button class="btn sm warn" onclick="setState(\''+d.code+'\',false)">Suspender</button>'
+                : '<button class="btn sm" onclick="setState(\''+d.code+'\',true)">Activar</button>')
+          +   '<button class="btn sm danger" onclick="delDevice(\''+d.code+'\')">Eliminar</button>'
+          + '</div></td>'
+          + '</tr>';
+      }
+      h += '</tbody></table>';
+      wrap.innerHTML = h;
+    }catch(e){ wrap.innerHTML = '<div class="empty">Error al cargar la lista.</div>'; }
+  }
+
+  // Auto-login si ya hay clave en la sesion
+  if(sessionStorage.getItem('pp_pass')){ showPanel(); }
+  document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+</script>
+</body>
+</html>
